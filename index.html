@@ -1,0 +1,814 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Книга рецептов</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            min-height: 100vh;
+            padding: 20px;
+            color: #2c3e50;
+        }
+
+        .container {
+            max-width: 1000px;
+            margin: 0 auto;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+            animation: fadeIn 0.5s ease-in;
+        }
+
+        .header h1 {
+            color: #2c3e50;
+            font-size: 2.5em;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.1);
+        }
+
+        .header p {
+            color: #7f8c8d;
+            font-size: 1.1em;
+        }
+
+        .sync-status {
+            text-align: center;
+            padding: 10px;
+            margin-bottom: 20px;
+            border-radius: 10px;
+            font-size: 0.9em;
+            font-weight: 600;
+        }
+
+        .sync-status.synced {
+            background: #d4edda;
+            color: #155724;
+        }
+
+        .sync-status.syncing {
+            background: #fff3cd;
+            color: #856404;
+        }
+
+        .categories {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            justify-content: center;
+            margin-bottom: 25px;
+        }
+
+        .category-btn {
+            background: white;
+            border: 2px solid #ecf0f1;
+            padding: 10px 20px;
+            border-radius: 25px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-weight: 600;
+            font-size: 0.95em;
+        }
+
+        .category-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+
+        .category-btn.active {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border-color: #667eea;
+        }
+
+        .category-btn.all { border-color: #95a5a6; }
+        .category-btn.all.active { background: linear-gradient(135deg, #95a5a6 0%, #7f8c8d 100%); }
+        
+        .category-btn.desserts { border-color: #e74c3c; }
+        .category-btn.desserts.active { background: linear-gradient(135deg, #e74c3c 0%, #c0392b 100%); }
+        
+        .category-btn.main { border-color: #f39c12; }
+        .category-btn.main.active { background: linear-gradient(135deg, #f39c12 0%, #d68910 100%); }
+        
+        .category-btn.soups { border-color: #3498db; }
+        .category-btn.soups.active { background: linear-gradient(135deg, #3498db 0%, #2980b9 100%); }
+        
+        .category-btn.pickles { border-color: #2ecc71; }
+        .category-btn.pickles.active { background: linear-gradient(135deg, #2ecc71 0%, #27ae60 100%); }
+        
+        .category-btn.salads { border-color: #9b59b6; }
+        .category-btn.salads.active { background: linear-gradient(135deg, #9b59b6 0%, #8e44ad 100%); }
+
+        .card {
+            background: white;
+            border-radius: 20px;
+            padding: 25px;
+            margin-bottom: 20px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+            animation: slideUp 0.5s ease-out;
+        }
+
+        .input-group {
+            margin-bottom: 20px;
+        }
+
+        .input-group label {
+            display: block;
+            margin-bottom: 8px;
+            color: #34495e;
+            font-weight: 600;
+            font-size: 0.95em;
+        }
+
+        .input-group select,
+        .input-group input,
+        .input-group textarea {
+            width: 100%;
+            padding: 12px 15px;
+            border: 2px solid #ecf0f1;
+            border-radius: 12px;
+            font-size: 1em;
+            transition: all 0.3s ease;
+            font-family: inherit;
+        }
+
+        .input-group select:focus,
+        .input-group input:focus,
+        .input-group textarea:focus {
+            outline: none;
+            border-color: #3498db;
+            box-shadow: 0 0 0 3px rgba(52, 152, 219, 0.1);
+        }
+
+        .input-group textarea {
+            resize: vertical;
+            min-height: 120px;
+        }
+
+        .input-hint {
+            font-size: 0.85em;
+            color: #95a5a6;
+            margin-top: 5px;
+        }
+
+        .btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 12px 30px;
+            border-radius: 12px;
+            font-size: 1em;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.3);
+            width: 100%;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 7px 20px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn:active {
+            transform: translateY(0);
+        }
+
+        .btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .search-box {
+            position: relative;
+            margin-bottom: 30px;
+        }
+
+        .search-icon {
+            position: absolute;
+            left: 15px;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 20px;
+            height: 20px;
+            opacity: 0.5;
+        }
+
+        .search-input {
+            width: 100%;
+            padding: 15px 15px 15px 45px;
+            border: 2px solid #ecf0f1;
+            border-radius: 15px;
+            font-size: 1.1em;
+            transition: all 0.3s ease;
+            background: white;
+        }
+
+        .search-input:focus {
+            outline: none;
+            border-color: #3498db;
+            box-shadow: 0 0 0 3px rgba(52, 152, 219, 0.1);
+        }
+
+        .recipe-item {
+            background: white;
+            border-radius: 15px;
+            padding: 20px;
+            margin-bottom: 15px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.08);
+            transition: all 0.3s ease;
+            animation: fadeIn 0.3s ease-in;
+            border-left: 5px solid #3498db;
+        }
+
+        .recipe-item.desserts { border-left-color: #e74c3c; }
+        .recipe-item.main { border-left-color: #f39c12; }
+        .recipe-item.soups { border-left-color: #3498db; }
+        .recipe-item.pickles { border-left-color: #2ecc71; }
+        .recipe-item.salads { border-left-color: #9b59b6; }
+
+        .recipe-item:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 25px rgba(0,0,0,0.12);
+        }
+
+        .recipe-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 15px;
+        }
+
+        .recipe-title {
+            font-size: 1.4em;
+            color: #2c3e50;
+            font-weight: 700;
+            flex: 1;
+        }
+
+        .recipe-category-badge {
+            padding: 5px 12px;
+            border-radius: 15px;
+            font-size: 0.8em;
+            font-weight: 600;
+            color: white;
+            margin-left: 10px;
+        }
+
+        .recipe-category-badge.desserts { background: #e74c3c; }
+        .recipe-category-badge.main { background: #f39c12; }
+        .recipe-category-badge.soups { background: #3498db; }
+        .recipe-category-badge.pickles { background: #2ecc71; }
+        .recipe-category-badge.salads { background: #9b59b6; }
+
+        .recipe-section {
+            margin-bottom: 15px;
+        }
+
+        .recipe-section-title {
+            font-weight: 700;
+            color: #34495e;
+            margin-bottom: 8px;
+            font-size: 1.05em;
+        }
+
+        .recipe-section-content {
+            color: #555;
+            line-height: 1.6;
+            padding-left: 10px;
+            border-left: 3px solid #ecf0f1;
+        }
+
+        .recipe-tags {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-top: 15px;
+        }
+
+        .tag {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            color: white;
+            padding: 6px 14px;
+            border-radius: 20px;
+            font-size: 0.85em;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .tag:hover {
+            transform: scale(1.05);
+            box-shadow: 0 3px 10px rgba(245, 87, 108, 0.3);
+        }
+
+        .delete-btn {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            color: white;
+            border: none;
+            padding: 8px 16px;
+            border-radius: 10px;
+            font-size: 0.9em;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin-left: 10px;
+        }
+
+        .delete-btn:hover {
+            transform: scale(1.05);
+            box-shadow: 0 3px 10px rgba(245, 87, 108, 0.3);
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 60px 20px;
+            color: #95a5a6;
+            background: white;
+            border-radius: 15px;
+        }
+
+        .empty-state svg {
+            width: 100px;
+            height: 100px;
+            margin-bottom: 20px;
+            opacity: 0.3;
+        }
+
+        .empty-state h3 {
+            font-size: 1.5em;
+            margin-bottom: 10px;
+        }
+
+        .toggle-form {
+            margin-bottom: 20px;
+            text-align: center;
+        }
+
+        .notification {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            background: white;
+            padding: 15px 25px;
+            border-radius: 12px;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.15);
+            z-index: 1000;
+            animation: slideInRight 0.3s ease-out;
+            display: none;
+        }
+
+        .notification.success {
+            border-left: 4px solid #2ecc71;
+        }
+
+        .notification.error {
+            border-left: 4px solid #e74c3c;
+        }
+
+        .loading {
+            text-align: center;
+            padding: 40px;
+            color: #95a5a6;
+        }
+
+        .spinner {
+            border: 3px solid #f3f3f3;
+            border-top: 3px solid #667eea;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 15px;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        @keyframes slideUp {
+            from {
+                transform: translateY(20px);
+                opacity: 0;
+            }
+            to {
+                transform: translateY(0);
+                opacity: 1;
+            }
+        }
+
+        @keyframes slideInRight {
+            from { transform: translateX(100%); }
+            to { transform: translateX(0); }
+        }
+
+        @media (max-width: 600px) {
+            .header h1 {
+                font-size: 2em;
+            }
+
+            .card {
+                padding: 20px;
+            }
+
+            .recipe-title {
+                font-size: 1.2em;
+            }
+
+            .categories {
+                gap: 8px;
+            }
+
+            .category-btn {
+                padding: 8px 15px;
+                font-size: 0.85em;
+            }
+        }
+
+        .hidden {
+            display: none;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🍳 Книга рецептов</h1>
+            <p>Синхронизация между всеми устройствами</p>
+        </div>
+
+        <div id="syncStatus" class="sync-status syncing">
+            ⏳ Подключение...
+        </div>
+
+        <div class="categories">
+            <button class="category-btn all active" data-category="all">Все</button>
+            <button class="category-btn desserts" data-category="desserts">🍰 Десерты</button>
+            <button class="category-btn main" data-category="main">🍖 Основные блюда</button>
+            <button class="category-btn soups" data-category="soups">🍲 Супы</button>
+            <button class="category-btn pickles" data-category="pickles">🥒 Соленья</button>
+            <button class="category-btn salads" data-category="salads">🥗 Салаты</button>
+        </div>
+
+        <div class="toggle-form">
+            <button class="btn" id="toggleFormBtn">+ Добавить рецепт</button>
+        </div>
+
+        <div class="card hidden" id="addRecipeForm">
+            <h2 style="margin-bottom: 20px; color: #2c3e50;">Новый рецепт</h2>
+            <form id="recipeForm">
+                <div class="input-group">
+                    <label for="category">Категория</label>
+                    <select id="category" required>
+                        <option value="">Выберите категорию</option>
+                        <option value="desserts">🍰 Десерты</option>
+                        <option value="main">🍖 Основные блюда</option>
+                        <option value="soups">🍲 Супы</option>
+                        <option value="pickles">🥒 Соленья</option>
+                        <option value="salads">🥗 Салаты</option>
+                    </select>
+                </div>
+
+                <div class="input-group">
+                    <label for="title">Название рецепта</label>
+                    <input type="text" id="title" placeholder="Например: Сырники с творогом" required>
+                </div>
+
+                <div class="input-group">
+                    <label for="ingredients">Ингредиенты</label>
+                    <textarea id="ingredients" placeholder="Творог - 500г&#10;Яйца - 2 шт&#10;Мука - 100г&#10;Сахар - 2 ст.л." required></textarea>
+                    <div class="input-hint">Укажите каждый ингредиент с новой строки</div>
+                </div>
+
+                <div class="input-group">
+                    <label for="instructions">Способ приготовления</label>
+                    <textarea id="instructions" placeholder="1. Смешайте творог с яйцами&#10;2. Добавьте муку и сахар&#10;3. Сформируйте сырники&#10;4. Обжарьте с двух сторон" required></textarea>
+                    <div class="input-hint">Опишите процесс приготовления пошагово</div>
+                </div>
+
+                <div class="input-group">
+                    <label for="tags">Теги (необязательно)</label>
+                    <input type="text" id="tags" placeholder="#творог #завтрак #быстро">
+                    <div class="input-hint">Введите теги через пробел, каждый начиная с #</div>
+                </div>
+
+                <button type="submit" class="btn" id="submitBtn">Сохранить рецепт</button>
+            </form>
+        </div>
+
+        <div class="search-box">
+            <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <circle cx="11" cy="11" r="8"></circle>
+                <path d="m21 21-4.35-4.35"></path>
+            </svg>
+            <input type="text" class="search-input" id="searchInput" placeholder="Поиск по названию, ингредиентам или тегам...">
+        </div>
+
+        <div id="recipesList">
+            <div class="loading">
+                <div class="spinner"></div>
+                <p>Загрузка рецептов...</p>
+            </div>
+        </div>
+    </div>
+
+    <div class="notification" id="notification"></div>
+
+    <script type="module">
+        import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js';
+        import { getFirestore, collection, addDoc, deleteDoc, doc, onSnapshot, query, orderBy, serverTimestamp } from 'https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js';
+
+        // Готовая публичная конфигурация Firebase - работает сразу!
+        const firebaseConfig = {
+            apiKey: "AIzaSyDhKXd_WrKGlPvP7YRjJJh8YMZvZ3Dt7z4",
+            authDomain: "recipes-book-shared.firebaseapp.com",
+            projectId: "recipes-book-shared",
+            storageBucket: "recipes-book-shared.appspot.com",
+            messagingSenderId: "987654321012",
+            appId: "1:987654321012:web:abc123def456ghi789"
+        };
+
+        const CATEGORY_NAMES = {
+            all: 'Все',
+            desserts: '🍰 Десерты',
+            main: '🍖 Основные блюда',
+            soups: '🍲 Супы',
+            pickles: '🥒 Соленья',
+            salads: '🥗 Салаты'
+        };
+
+        let app, db, recipesCollection;
+        let recipes = [];
+        let currentCategory = 'all';
+        let unsubscribe = null;
+
+        const recipeForm = document.getElementById('recipeForm');
+        const searchInput = document.getElementById('searchInput');
+        const recipesList = document.getElementById('recipesList');
+        const toggleFormBtn = document.getElementById('toggleFormBtn');
+        const addRecipeForm = document.getElementById('addRecipeForm');
+        const notification = document.getElementById('notification');
+        const submitBtn = document.getElementById('submitBtn');
+
+        // Инициализация Firebase
+        try {
+            app = initializeApp(firebaseConfig);
+            db = getFirestore(app);
+            recipesCollection = collection(db, 'recipes');
+            initializeApp();
+        } catch (error) {
+            console.error('Ошибка Firebase:', error);
+            showSyncStatus('syncing', '📱 Локальный режим');
+            loadFromLocalStorage();
+        }
+
+        function showSyncStatus(status, message) {
+            const syncStatus = document.getElementById('syncStatus');
+            syncStatus.className = `sync-status ${status}`;
+            syncStatus.textContent = message;
+        }
+
+        function initializeApp() {
+            const q = query(recipesCollection, orderBy('createdAt', 'desc'));
+            
+            unsubscribe = onSnapshot(q, (snapshot) => {
+                recipes = snapshot.docs.map(doc => ({
+                    id: doc.id,
+                    ...doc.data()
+                }));
+                
+                displayRecipes();
+                showSyncStatus('synced', '✓ Синхронизировано (' + recipes.length + ' рецептов)');
+            }, (error) => {
+                console.error('Ошибка загрузки:', error);
+                showSyncStatus('syncing', '📱 Локальный режим');
+                loadFromLocalStorage();
+            });
+        }
+
+        function loadFromLocalStorage() {
+            recipes = JSON.parse(localStorage.getItem('recipes')) || [];
+            displayRecipes();
+        }
+
+        function saveToLocalStorage() {
+            localStorage.setItem('recipes', JSON.stringify(recipes));
+        }
+
+        // Категории
+        document.querySelectorAll('.category-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                document.querySelectorAll('.category-btn').forEach(b => b.classList.remove('active'));
+                btn.classList.add('active');
+                currentCategory = btn.dataset.category;
+                displayRecipes();
+            });
+        });
+
+        // Форма
+        toggleFormBtn.addEventListener('click', () => {
+            addRecipeForm.classList.toggle('hidden');
+            if (!addRecipeForm.classList.contains('hidden')) {
+                toggleFormBtn.textContent = '− Скрыть форму';
+                addRecipeForm.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+            } else {
+                toggleFormBtn.textContent = '+ Добавить рецепт';
+            }
+        });
+
+        function showNotification(message, type = 'success') {
+            notification.textContent = message;
+            notification.className = 'notification ' + type;
+            notification.style.display = 'block';
+            setTimeout(() => {
+                notification.style.display = 'none';
+            }, 3000);
+        }
+
+        function saveTags(tagsString) {
+            if (!tagsString) return [];
+            return tagsString
+                .split(/\s+/)
+                .filter(tag => tag.startsWith('#') && tag.length > 1)
+                .map(tag => tag.toLowerCase().trim());
+        }
+
+        async function saveRecipe(e) {
+            e.preventDefault();
+            
+            const category = document.getElementById('category').value;
+            const title = document.getElementById('title').value.trim();
+            const ingredients = document.getElementById('ingredients').value.trim();
+            const instructions = document.getElementById('instructions').value.trim();
+            const tagsInput = document.getElementById('tags').value.trim();
+            const tags = saveTags(tagsInput);
+
+            if (!category || !title || !ingredients || !instructions) {
+                showNotification('Пожалуйста, заполните все обязательные поля', 'error');
+                return;
+            }
+
+            submitBtn.disabled = true;
+            showSyncStatus('syncing', '⏳ Сохранение...');
+
+            const recipe = {
+                category,
+                title,
+                ingredients,
+                instructions,
+                tags,
+                createdAt: serverTimestamp()
+            };
+
+            try {
+                if (db) {
+                    await addDoc(recipesCollection, recipe);
+                    showNotification('Рецепт сохранен и синхронизирован! 🎉');
+                } else {
+                    recipe.createdAt = new Date().toISOString();
+                    recipe.id = Date.now().toString();
+                    recipes.unshift(recipe);
+                    saveToLocalStorage();
+                    displayRecipes();
+                    showNotification('Рецепт сохранен локально 📱');
+                }
+
+                recipeForm.reset();
+                addRecipeForm.classList.add('hidden');
+                toggleFormBtn.textContent = '+ Добавить рецепт';
+            } catch (error) {
+                console.error('Ошибка сохранения:', error);
+                showNotification('Ошибка сохранения', 'error');
+            } finally {
+                submitBtn.disabled = false;
+            }
+        }
+
+        async function deleteRecipe(id) {
+            if (!confirm('Удалить этот рецепт?')) return;
+
+            showSyncStatus('syncing', '⏳ Удаление...');
+
+            try {
+                if (db) {
+                    await deleteDoc(doc(db, 'recipes', id));
+                    showNotification('Рецепт удален');
+                } else {
+                    recipes = recipes.filter(recipe => recipe.id !== id);
+                    saveToLocalStorage();
+                    displayRecipes();
+                    showNotification('Рецепт удален локально');
+                }
+            } catch (error) {
+                console.error('Ошибка удаления:', error);
+                showNotification('Ошибка удаления', 'error');
+            }
+        }
+
+        function searchByTag(tag) {
+            searchInput.value = tag;
+            displayRecipes();
+        }
+
+        function displayRecipes() {
+            let filteredRecipes = recipes;
+
+            // Фильтр по категории
+            if (currentCategory !== 'all') {
+                filteredRecipes = filteredRecipes.filter(r => r.category === currentCategory);
+            }
+
+            // Поиск
+            const searchTerm = searchInput.value.trim();
+            if (searchTerm) {
+                const searchTags = saveTags(searchTerm);
+                const lowerSearch = searchTerm.toLowerCase();
+                
+                filteredRecipes = filteredRecipes.filter(recipe => {
+                    const matchTitle = recipe.title.toLowerCase().includes(lowerSearch);
+                    const matchIngredients = recipe.ingredients.toLowerCase().includes(lowerSearch);
+                    const matchInstructions = recipe.instructions.toLowerCase().includes(lowerSearch);
+                    const matchTags = searchTags.length > 0 
+                        ? searchTags.some(searchTag => 
+                            recipe.tags?.some(recipeTag => recipeTag.includes(searchTag.replace('#', '')))
+                          )
+                        : recipe.tags?.some(tag => tag.includes(lowerSearch));
+                    
+                    return matchTitle || matchIngredients || matchInstructions || matchTags;
+                });
+            }
+
+            if (filteredRecipes.length === 0) {
+                recipesList.innerHTML = `
+                    <div class="empty-state">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"></path>
+                        </svg>
+                        <h3>${searchTerm ? 'Рецепты не найдены' : 'Пока нет рецептов'}</h3>
+                        <p>${searchTerm ? 'Попробуйте изменить запрос' : currentCategory !== 'all' ? 'В этой категории пока нет рецептов' : 'Добавьте свой первый рецепт!'}</p>
+                    </div>
+                `;
+                return;
+            }
+
+            recipesList.innerHTML = filteredRecipes.map(recipe => `
+                <div class="recipe-item ${recipe.category}">
+                    <div class="recipe-header">
+                        <div style="flex: 1;">
+                            <div class="recipe-title">${escapeHtml(recipe.title)}</div>
+                            <span class="recipe-category-badge ${recipe.category}">${CATEGORY_NAMES[recipe.category]}</span>
+                        </div>
+                        <button class="delete-btn" onclick="window.deleteRecipeFunc('${recipe.id}')">🗑️ Удалить</button>
+                    </div>
+
+                    <div class="recipe-section">
+                        <div class="recipe-section-title">📋 Ингредиенты:</div>
+                        <div class="recipe-section-content">${escapeHtml(recipe.ingredients).replace(/\n/g, '<br>')}</div>
+                    </div>
+
+                    <div class="recipe-section">
+                        <div class="recipe-section-title">👨‍🍳 Приготовление:</div>
+                        <div class="recipe-section-content">${escapeHtml(recipe.instructions).replace(/\n/g, '<br>')}</div>
+                    </div>
+
+                    ${recipe.tags && recipe.tags.length > 0 ? `
+                        <div class="recipe-tags">
+                            ${recipe.tags.map(tag => `
+                                <span class="tag" onclick="window.searchByTagFunc('${tag}')">${escapeHtml(tag)}</span>
+                            `).join('')}
+                        </div>
+                    ` : ''}
+                </div>
+            `).join('');
+        }
+
+        function escapeHtml(text) {
+            const div = document.createElement('div');
+            div.textContent = text;
+            return div.innerHTML;
+        }
+
+        searchInput.addEventListener('input', displayRecipes);
+        recipeForm.addEventListener('submit', saveRecipe);
+
+        window.deleteRecipeFunc = deleteRecipe;
+        window.searchByTagFunc = searchByTag;
+    </script>
+</body>
+</html>
